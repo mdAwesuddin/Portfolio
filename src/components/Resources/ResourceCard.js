@@ -1,49 +1,47 @@
-import React from 'react'
-import Card from "react-bootstrap/Card";
-import Button from "react-bootstrap/Button";
+import React from "react";
+import { motion } from "framer-motion";
 import { MdFileDownload } from "react-icons/md";
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
-import Tooltip from 'react-bootstrap/Tooltip';
+import { HiLockClosed } from "react-icons/hi";
+import { fadeUp } from "../motion";
 
-const ResourceCard = (props) => {
+const ResourceCard = ({ imgPath, title, description, downloadlink, disable, onLockedClick }) => {
   return (
-    <Card className="project-card-view">
-      <Card.Img variant="top" src={props.imgPath} alt="card-img" />
-      <Card.Body>
-        <Card.Title>{props.title}</Card.Title>
-        <Card.Text style={{ textAlign: "justify" }}>
-          {props.description}
-        </Card.Text>
-        <OverlayTrigger
-          overlay={
-            props.disable ? (
-              <Tooltip id="tooltip-disabled">Login to Access Premium Content</Tooltip>
-            ) : (
-              <></>
-            )
-          }
-        >
-        <span className="d-inline-block">
-        <Button
-            variant="primary"
-            href={props.downloadlink}
-            target="_blank"
-            disabled={props.disable}
-            style={{ marginLeft: "10px" }}
-          >
-            <MdFileDownload /> &nbsp;
-            {"Download"}
-          </Button>
+    <motion.article
+      className={`resource ${disable ? "is-locked" : ""}`}
+      variants={fadeUp}
+      whileHover={{ y: -8 }}
+      transition={{ type: "spring", stiffness: 300, damping: 22 }}
+    >
+      <div className="resource-media">
+        <img src={imgPath} alt="" loading="lazy" />
+        {disable ? (
+          <span className="resource-badge locked">
+            <HiLockClosed /> Premium
           </span>
-        </OverlayTrigger>
-        {"\n"}
-        {"\n"}
+        ) : (
+          <span className="resource-badge">Free</span>
+        )}
+      </div>
+      <div className="resource-body">
+        <h3 className="resource-title">{title}</h3>
+        <p className="resource-desc">{description}</p>
+        {disable ? (
+          <button className="btn btn-ghost btn-sm" onClick={onLockedClick} data-cursor="Login">
+            <HiLockClosed /> <span>Login to unlock</span>
+          </button>
+        ) : (
+          <a
+            className="btn btn-primary btn-sm"
+            href={downloadlink}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <MdFileDownload /> <span>Download</span>
+          </a>
+        )}
+      </div>
+    </motion.article>
+  );
+};
 
-        {/* If the component contains Demo link and if it's not a Blog then, it will render the below component  */}
-
-      </Card.Body>
-    </Card>
-  )
-}
-
-export default ResourceCard
+export default ResourceCard;
